@@ -3,7 +3,7 @@
 - **Candidate Name:** Shivadev Manojkumar
 - **Institution:** VIT-AP
 - **Roll Number:** 23BCE8228
-- **GitHub Repository Link:** https://github.com/Shivadevmk/Voiceguard-Agentic-AI
+- **GitHub Repository Link:** https://github.com/Shivadevmk/Voiceguard-ai-safety
 - **Target Commit Hash:** `3f261e1782f8df997151b805de919adf1a2721f0`
 
 ## 1. Problem Definition
