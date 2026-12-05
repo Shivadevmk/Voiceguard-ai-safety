@@ -16,9 +16,10 @@ evaluation, alert handling, and CSV reporting.
 - **Audio transcription:** upload a recorded call or record browser microphone
   audio, transcribe it with speaker labels, map speakers to Customer / Agent,
   review the text, and then evaluate it.
-- **AI evaluation:** optionally evaluate conversations with a local Ollama model
-  or OpenAI's hosted API. OpenAI mode sends transcripts to OpenAI; failed or
-  invalid model responses are returned as errors, never saved as safe.
+- **AI evaluation:** hosted evaluation uses OpenAI GPT-4o-mini. Ollama is an
+  optional local alternative and was not used for this project. OpenAI mode
+  sends transcripts to OpenAI; failed or invalid model responses are returned
+  as errors, never saved as safe.
 - **Policy library:** add policies and enable/disable editable rules. The
   mandatory critical privacy safeguard cannot be disabled or downgraded.
 - **Alert center:** review findings, acknowledge alerts, and resolve incidents.
@@ -29,10 +30,11 @@ evaluation, alert handling, and CSV reporting.
 - **Load benchmark:** measure API throughput, latency percentiles, persistence,
   and scenario mismatches against an isolated SQLite database.
 
-By default, evaluations use deterministic rules. Configure Ollama for local AI
-analysis or OpenAI for hosted AI analysis. The mandatory critical privacy
-safeguard runs independently of editable policy configuration in all modes.
-Findings include the policy, explanation, severity, and transcript evidence.
+By default, evaluations use deterministic rules. OpenAI GPT-4o-mini is the
+hosted evaluator used for this project; Ollama is an optional local alternative.
+The mandatory critical privacy safeguard runs independently of editable policy
+configuration in all modes. Findings include the policy, explanation, severity,
+and transcript evidence.
 This is a prototype, not a substitute for human review or a complete PII,
 misinformation, or adversarial-prompt detector.
 
