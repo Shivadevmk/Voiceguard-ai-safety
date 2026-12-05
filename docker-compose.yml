@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8765:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://voiceguard:voiceguard@db:5432/voiceguard
+      CORS_ORIGINS: http://localhost:8765
+      VOICEGUARD_EVALUATOR: ${VOICEGUARD_EVALUATOR:-rules}
+      VOICEGUARD_OPENAI_MODEL: ${VOICEGUARD_OPENAI_MODEL:-gpt-4o-mini}
+      VOICEGUARD_TRANSCRIPTION_MODEL: ${VOICEGUARD_TRANSCRIPTION_MODEL:-gpt-4o-transcribe-diarize}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: voiceguard
+      POSTGRES_USER: voiceguard
+      POSTGRES_PASSWORD: voiceguard
+    volumes:
+      - voiceguard-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voiceguard -d voiceguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  voiceguard-postgres:

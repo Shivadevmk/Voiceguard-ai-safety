@@ -1,0 +1,52 @@
+name: VoiceGuard safety and capacity checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  safety-and-load:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install backend dependencies
+        run: python -m pip install -r backend/requirements-dev.txt
+      - name: Run safety scenarios and invariants
+        run: python -m pytest tests -q
+      - name: Build dashboard
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Install Chromium and run browser checks
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Run load benchmark
+        env:
+          CALL_COUNT: ${{ github.event_name == 'schedule' && '100000' || '500' }}
+        run: >-
+          python scripts/benchmark_calls.py
+          --calls "$CALL_COUNT"
+          --concurrency 16
+          --report benchmark-results/voiceguard-load.json
+      - name: Upload benchmark report
+        if: always() && hashFiles('benchmark-results/voiceguard-load.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: voiceguard-load-report
+          path: benchmark-results/voiceguard-load.json
+          if-no-files-found: warn

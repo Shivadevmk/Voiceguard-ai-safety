@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/venv/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+backend/voiceguard.db
+benchmark-results/
+frontend/test-results/
+frontend/playwright-report/
