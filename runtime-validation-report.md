@@ -75,8 +75,8 @@ Previously completed command:
   `3.12`. The CI runtime has not been exercised locally.
 - **Database:** tests used isolated SQLite. PostgreSQL behavior and
   multi-instance deployment remain unverified.
-- **AI providers:** real OpenAI and Ollama inference were not exercised in
-  these tests. Model accuracy and throughput remain unverified.
+- **Hosted AI:** live GPT-4o-mini inference was not exercised in these tests.
+  Provider accuracy and throughput remain unverified.
 - **Authentication:** authentication and tenant isolation are not implemented,
   so invalid/missing-credential flows cannot be tested.
 - **External integrations:** no live telephony ingestion, Redis queue, or

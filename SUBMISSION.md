@@ -21,9 +21,9 @@ VoiceGuard transcribes the recording, lets the administrator verify speaker
 roles and transcript text, then evaluates the agent's turns against active
 policies. Findings are persisted with evidence and linked alerts; dashboards
 and CSV reports summarize outcomes. Rules mode is deterministic and offline.
-OpenAI GPT-4o-mini is the hosted evaluator used for this project. Ollama is an
-optional local alternative and was not used. Hosted model analysis adds
-latency, provider-availability dependencies, and transcript privacy concerns.
+OpenAI GPT-4o-mini is the hosted evaluator used for this project. Hosted model
+analysis adds latency, provider-availability dependencies, and transcript
+privacy concerns.
 
 ## 3. User Interface
 
@@ -79,11 +79,10 @@ audio before production use.
 ## 8. AI Assistance Audit Log
 
 Development used GitHub Copilot via the Copilot SDK in VS Code. Hosted call
-evaluation uses OpenAI GPT-4o-mini; Ollama is an optional alternative and was
-not used. Live provider accuracy was not independently validated. An
-AI-generated hosted-evaluation flow initially ran the model before the
-mandatory deterministic privacy check. A malformed model finding therefore
-blocked a clear privacy alert. The issue was diagnosed from a failed demo
-evaluation and fixed by running the critical privacy check locally first,
+evaluation uses OpenAI GPT-4o-mini; live provider accuracy was not independently
+validated. An AI-generated hosted-evaluation flow initially ran the model
+before the mandatory deterministic privacy check. A malformed model finding
+therefore blocked a clear privacy alert. The issue was diagnosed from a failed
+demo evaluation and fixed by running the critical privacy check locally first,
 skipping the external request for detected disclosures, and adding a
 regression test.

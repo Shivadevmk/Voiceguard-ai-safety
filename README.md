@@ -16,8 +16,7 @@ evaluation, alert handling, and CSV reporting.
 - **Audio transcription:** upload a recorded call or record browser microphone
   audio, transcribe it with speaker labels, map speakers to Customer / Agent,
   review the text, and then evaluate it.
-- **AI evaluation:** hosted evaluation uses OpenAI GPT-4o-mini. Ollama is an
-  optional local alternative and was not used for this project. OpenAI mode
+- **AI evaluation:** hosted evaluation uses OpenAI GPT-4o-mini. OpenAI mode
   sends transcripts to OpenAI; failed or invalid model responses are returned
   as errors, never saved as safe.
 - **Policy library:** add policies and enable/disable editable rules. The
@@ -31,10 +30,9 @@ evaluation, alert handling, and CSV reporting.
   and scenario mismatches against an isolated SQLite database.
 
 By default, evaluations use deterministic rules. OpenAI GPT-4o-mini is the
-hosted evaluator used for this project; Ollama is an optional local alternative.
-The mandatory critical privacy safeguard runs independently of editable policy
-configuration in all modes. Findings include the policy, explanation, severity,
-and transcript evidence.
+hosted evaluator used for this project. The mandatory critical privacy safeguard
+runs independently of editable policy configuration in all modes. Findings
+include the policy, explanation, severity, and transcript evidence.
 This is a prototype, not a substitute for human review or a complete PII,
 misinformation, or adversarial-prompt detector.
 
@@ -76,33 +74,28 @@ python -m venv backend\venv
 .\backend\venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
 ```
 
-To use OpenAI, copy the example settings file and put your API key in the copy:
+To use GPT-4o-mini, copy the example settings file and add your API key:
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-Replace `replace_with_your_openai_api_key` with your own key. VoiceGuard reads
-`.env` automatically when the backend starts, so you do not need to re-enter
-the key in PowerShell. `.env` is ignored by Git; never commit or share it.
-OpenAI API usage may incur charges and requires an API account with billing
-enabled. To use rules mode instead, set `VOICEGUARD_EVALUATOR=rules` in `.env`.
-Audio transcription still uses OpenAI and therefore still requires the key.
-
-For local Ollama evaluation instead, install Ollama and download a model:
-
-```powershell
-ollama pull qwen2.5:3b
-```
-
-Then update `.env` with:
+Make sure `.env` contains these settings, replacing the API-key placeholder
+with your own key:
 
 ```dotenv
-VOICEGUARD_EVALUATOR=ollama
-VOICEGUARD_OLLAMA_MODEL=qwen2.5:3b
-VOICEGUARD_OLLAMA_BASE_URL=http://127.0.0.1:11434
+VOICEGUARD_EVALUATOR=openai
+VOICEGUARD_OPENAI_MODEL=gpt-4o-mini
+OPENAI_API_KEY=replace_with_your_openai_api_key
 ```
+
+VoiceGuard reads `.env` automatically when the backend starts, so you do not
+need to re-enter the key in PowerShell. `.env` is ignored by Git; never commit
+or share it. OpenAI API usage may incur charges and requires an API account
+with billing enabled. To use rules mode instead, set
+`VOICEGUARD_EVALUATOR=rules` in `.env`. Audio transcription also uses OpenAI
+and requires the key.
 
 Start the API after configuring `.env`:
 
@@ -110,17 +103,11 @@ Start the API after configuring `.env`:
 .\backend\venv\Scripts\python.exe -m uvicorn backend.main:app --reload --port 8765
 ```
 
-Ollama must be running locally. VoiceGuard only accepts a loopback Ollama URL.
-Evaluation then runs on this computer. If Ollama is unavailable or returns
-invalid evidence, the API reports an error and does not save a safe result.
-
-For hosted GPT-4o-mini evaluation, set `VOICEGUARD_EVALUATOR=openai` and
-`VOICEGUARD_OPENAI_MODEL=gpt-4o-mini` in `.env`. OpenAI API usage may incur
-charges and requires network access. In this mode,
-transcripts are sent to OpenAI for evaluation except when the local mandatory
-privacy safeguard detects a clear critical disclosure; those calls are flagged
-locally and are not sent. Use synthetic or appropriately approved data; do not
-submit real customer information unless your organization has approved that
+For hosted GPT-4o-mini evaluation, OpenAI API usage requires network access.
+Transcripts are sent to OpenAI except when the local mandatory privacy
+safeguard detects a clear critical disclosure; those calls are flagged locally
+and are not sent. Use synthetic or appropriately approved data; do not submit
+real customer information unless your organization has approved that
 processing. The dashboard labels the hosted provider. Missing credentials, API
 failures, or invalid evidence produce an error and do not save a safe evaluation.
 
@@ -238,11 +225,10 @@ and p50/p95/p99 latency. Its minimum sustained-volume threshold is
 not capacity results. A full run passes only when every request succeeds, every
 expected safety outcome matches, every call is persisted, and measured
 throughput meets that minimum. No latency SLO has been specified, so latency is
-reported for review rather than used as a pass/fail threshold. Use
-`--evaluator ollama` to measure a configured local
-Ollama model; AI calls can take much longer than rules-based evaluations.
-Optionally pass `--rate 12` to pace arrivals at 12 calls/second; a 100,000-call
-run at that rate takes about 2 hours 19 minutes.
+reported for review rather than used as a pass/fail threshold. This synthetic
+benchmark measures rules mode, not GPT-4o-mini inference. Optionally pass
+`--rate 12` to pace arrivals at 12 calls/second; a 100,000-call run at that
+rate takes about 2 hours 19 minutes.
 
 GitHub Actions runs the safety suite and a bounded load smoke test for changes,
 then runs the full 100,000-call benchmark on its daily schedule. The report is
